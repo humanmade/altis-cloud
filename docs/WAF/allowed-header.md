@@ -11,13 +11,13 @@ To manage access by IP address or user agent instead, see [IP Access Control](./
 
 Requests that send the header with a valid secret skip:
 
-- The [CDN-level rate limits](./README.md#protection-against-request-floods--denial-of-service-attacks).
+- The main [CDN-level rate limit](./README.md#protection-against-request-floods--denial-of-service-attacks).
 - The outdated-browser restrictions, when enabled.
 - [Traffic Management](./traffic-management.md) bot rules.
 
 These requests are **still checked** by the IP and user-agent blocklists, the
-[managed exploit protections](./README.md#protection-against-exploits), and the login page and per-container
-rate limits.
+[managed exploit protections](./README.md#protection-against-exploits), the Node.js CDN rate limit (on
+headless and Node.js sites), and the login page and per-container rate limits.
 
 > **Warning:** Anyone with the secret skips the same protections. Store it securely, and rotate it if it
 > may have been exposed.
