@@ -125,11 +125,11 @@ scraper sending Googlebot's user agent from a hosting provider is unverified and
 It also means you cannot damage your search ranking by setting Search Engine to Block,
 because the real search engines are verified.
 
-**To act on verified bots too, untick Allow verified bots.** Each category except AI has an
-**Allow verified bots** option, ticked by default, which is available once the category is set
-to Block, CAPTCHA, or Challenge. Unticking it applies the action to every bot in that category,
-verified or not. For example, setting Content Fetcher to Block and unticking Allow verified
-bots also blocks Google Lighthouse (used by PageSpeed Insights). Use this with care: unticking
+**To act on verified bots too, tick Also apply to verified bots.** When a category other than
+AI is set to Block, CAPTCHA, or Challenge, an **Also apply to verified bots** option appears
+under it, unticked by default. Ticking it applies the action to every bot in that category,
+verified or not. For example, setting Content Fetcher to Block and ticking Also apply to
+verified bots also blocks Google Lighthouse (used by PageSpeed Insights). Use this with care: ticking
 it for Search Engine blocks the real search engine crawlers and will affect your search
 ranking.
 
@@ -142,7 +142,7 @@ arise for them.
 
 In practice, the number of requests a Block will affect is therefore much smaller than the
 category's row on the Traffic page suggests, which counts verified and unverified bots
-together, unless Allow verified bots is unticked for that category. To block one specific
+together, unless Also apply to verified bots is ticked for that category. To block one specific
 verified bot rather than its whole category, use
 [User-Agent Access Control](./ua-access-control.md), which applies to every request regardless of
 verification.
@@ -169,8 +169,8 @@ further changes in the meantime; the most recently saved settings are the ones a
 
 When Traffic Management is **Active**, each rule can be set to one of the following actions.
 Setting a rule to anything other than **Allow** means matching requests are acted on. For
-every category except AI, only *unverified* bots are matched unless Allow verified bots is
-unticked; see [Verified bots](#verified-bots).
+every category except AI, only *unverified* bots are matched unless Also apply to verified
+bots is ticked; see [Verified bots](#verified-bots).
 
 | Action                       | What happens                                                                                                                                                                                     |
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -204,7 +204,7 @@ user-agent and other signals. For example, Advertising, Monitoring, Search Engin
 *Settings* > *Traffic Management* page for the full list of categories and their descriptions.
 
 The action you choose for a category applies to unverified bots in that category. Verified
-bots are allowed through unless you untick **Allow verified bots** for that category. In the
+bots are allowed through unless you tick **Also apply to verified bots** for that category. In the
 **AI** category, the action always applies to all AI bots.
 
 ### Signals
@@ -271,7 +271,7 @@ and treat them as an indicator of proportions and trends rather than an exact co
   requests, and how much was allowed vs. blocked.
 - **Bot categories** and **Automation signals** — how much traffic matched each category and
   signal, with the action taken. Category rows include verified bots, which your actions do
-  not affect unless Allow verified bots is unticked (or the category is AI), so a row's total
+  not affect unless Also apply to verified bots is ticked (or the category is AI), so a row's total
   is not necessarily the number of requests a Block would stop.
 - **Identified bots** and **Bot organizations** — the specific named bots and the companies
   operating them. Unlike the tables above, these are built from the labels the rules apply,
