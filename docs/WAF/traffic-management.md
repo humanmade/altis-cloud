@@ -45,7 +45,8 @@ Traffic Management appears in two places in the Dashboard:
   IP ranges, or a bot using the [Web Bot Auth protocol][wba]). An *unverified*
   bot claims an identity that cannot be confirmed, or none at all. Rules only act on
   unverified bots by default. You can choose to also act on verified bots per category,
-  and the AI category always applies to both. See [Verified bots](#verified-bots).
+  and the AI category applies to both, except bots verified by Web Bot Auth. See
+  [Verified bots](#verified-bots).
 - **Signal** — an indicator based on detection algorithms, such as coming from a known
   bot data center or using a non-browser user agent. Signals apply to traffic that doesn't
   fall into a clean category.
@@ -135,7 +136,9 @@ ranking.
 
 **The AI category is the one exception.** Its action applies to verified and unverified
 bots alike, so setting AI to Block does stop GPTBot, ClaudeBot, PerplexityBot, Bytespider
-and similar crawlers even when they come from their operators' own networks.
+and similar crawlers even when they come from their operators' own networks. The only AI
+bots it lets through are those verified by [Web Bot Auth][wba], which sign each request so
+their identity can be confirmed cryptographically.
 
 Signals and Targeted Protections never match verified bots at all, so the question does not
 arise for them.
@@ -205,7 +208,7 @@ user-agent and other signals. For example, Advertising, Monitoring, Search Engin
 
 The action you choose for a category applies to unverified bots in that category. Verified
 bots are allowed through unless you tick **Also apply to verified bots** for that category. In the
-**AI** category, the action always applies to all AI bots.
+**AI** category, the action also applies to verified AI bots, except those verified by Web Bot Auth.
 
 ### Signals
 
@@ -271,7 +274,8 @@ and treat them as an indicator of proportions and trends rather than an exact co
   requests, and how much was allowed vs. blocked.
 - **Bot categories** and **Automation signals** — how much traffic matched each category and
   signal, with the action taken. Category rows include verified bots, which your actions do
-  not affect unless Also apply to verified bots is ticked (or the category is AI), so a row's total
+  not affect unless Also apply to verified bots is ticked (in the AI category, they are affected
+  unless verified by Web Bot Auth), so a row's total
   is not necessarily the number of requests a Block would stop.
 - **Identified bots** and **Bot organizations** — the specific named bots and the companies
   operating them. Unlike the tables above, these are built from the labels the rules apply,
