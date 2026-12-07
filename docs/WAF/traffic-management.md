@@ -43,10 +43,9 @@ Traffic Management appears in two places in the Dashboard:
 - **Verified vs. unverified** — a *verified* bot is one that identifies itself and whose
   identity Altis can independently confirm (for example, Googlebot crawling from Google's own
   IP ranges, or a bot using the [Web Bot Auth protocol][wba]). An *unverified*
-  bot claims an identity that cannot be confirmed, or none at all. Rules only act on
-  unverified bots by default. You can choose to also block verified bots per category,
-  and the AI category applies to both, except bots verified by Web Bot Auth. See
-  [Verified bots](#verified-bots).
+  bot claims an identity that cannot be confirmed, or none at all. Block applies to every
+  bot in a category, verified or not, unless you allow verified bots for that category.
+  CAPTCHA and Challenge only apply to unverified bots. See [Verified bots](#verified-bots).
 - **Signal** — an indicator based on detection algorithms, such as coming from a known
   bot data center or using a non-browser user agent. Signals apply to traffic that doesn't
   fall into a clean category.
@@ -113,41 +112,42 @@ in the firewall's **Blocked Requests** total but does not appear in the bot brea
 
 ### Verified bots
 
-**By default, setting a category to Block, CAPTCHA, or Challenge affects unverified bots
-only.** A verified bot, such as Googlebot crawling from Google's published IP ranges, Bingbot
-from Microsoft's, or Pingdom from its own monitoring network, is labelled and counted under its
-category, but the action you set for that category is not applied to it. It passes through
-Traffic Management untouched.
+**Block applies to every bot in the category by default, verified or not.** A verified bot,
+such as Googlebot crawling from Google's published IP ranges, Bingbot from Microsoft's, or
+Pingdom from its own monitoring network, is blocked along with the unverified bots in its
+category. Verification means the bot's identity has been independently confirmed, usually
+by checking the source IP against ranges the operator publishes, so it cannot be spoofed.
 
-This is a deliberate default. Verification means the bot's identity has been independently confirmed,
-usually by checking the source IP against ranges the operator publishes, so it cannot be
-spoofed. The action is reserved for clients that merely *claim* to be that kind of bot: a
-scraper sending Googlebot's user agent from a hosting provider is unverified and is acted on.
-It also means you cannot damage your search ranking by setting Search Engine to Block,
-because the real search engines are verified.
+**To let verified bots through, tick Allow verified bots.** When a category is set to Block,
+an **Allow verified bots** option appears under it, unticked by default. Ticking it limits the
+block to unverified bots: clients that merely *claim* to be that kind of bot, such as a scraper
+sending Googlebot's user agent from a hosting provider. Verified bots in the category are
+then labelled and counted, but pass through Traffic Management untouched.
 
-**To block verified bots too, tick Also block verified bots.** When a category other than
-AI is set to Block, an **Also block verified bots** option appears under it, unticked by
-default. Ticking it blocks every bot in that category, verified or not. For example, setting
-Content Fetcher to Block and ticking Also block verified bots also blocks Google Lighthouse
-(used by PageSpeed Insights). Use this with care: ticking it for Search Engine blocks the real
-search engine crawlers and will hurt your search ranking.
+Take care with Search Engine: blocking it without ticking Allow verified bots blocks the real
+search engine crawlers and will hurt your search ranking. Similarly, blocking Content Fetcher
+without it also blocks Google Lighthouse (used by PageSpeed Insights).
 
 The option is only offered for Block. CAPTCHA and Challenge always let verified bots through:
-a bot cannot solve either, so applying them to verified bots would block them anyway.
+most bots cannot solve either, so applying them to verified bots would block them anyway.
 
-**The AI category is the one exception.** Its action applies to verified and unverified
-bots alike, so setting AI to Block does stop GPTBot, ClaudeBot, PerplexityBot, Bytespider
-and similar crawlers even when they come from their operators' own networks. The only AI
-bots it lets through are those verified by [Web Bot Auth][wba], which sign each request so
-their identity can be confirmed cryptographically.
+**The AI category works differently.** Every action applies to verified AI bots too, so
+setting AI to Block stops GPTBot, ClaudeBot, PerplexityBot, Bytespider and similar crawlers
+even when they come from their operators' own networks. Under AI the option is called **Allow
+bots verified by Web Bot Auth**: ticking it lets through only AI bots verified by
+[Web Bot Auth][wba], which sign each request so their identity can be confirmed
+cryptographically. Unticked, Block stops those too. CAPTCHA and Challenge in the AI category
+always let Web Bot Auth bots through.
+
+Environments that used Traffic Management before verified bots were blocked by default have
+Allow verified bots ticked for every category, so they keep the behaviour they had.
 
 Signals and Targeted Protections never match verified bots at all, so the question does not
 arise for them.
 
-In practice, the number of requests a Block will affect is therefore much smaller than the
-category's row on the Traffic page suggests, which counts verified and unverified bots
-together, unless Also block verified bots is ticked for that category. To block one specific
+When Allow verified bots is ticked, the number of requests a Block will affect can be much
+smaller than the category's row on the Traffic page suggests, which counts verified and
+unverified bots together. To block one specific
 verified bot rather than its whole category, use
 [User-Agent Access Control](./ua-access-control.md), which applies to every request regardless of
 verification.
@@ -173,9 +173,10 @@ further changes in the meantime; the most recently saved settings are the ones a
 ## Actions
 
 When Traffic Management is **Active**, each rule can be set to one of the following actions.
-Setting a rule to anything other than **Allow** means matching requests are acted on. For
-every category except AI, only *unverified* bots are matched unless the category is set to
-Block and Also block verified bots is ticked; see [Verified bots](#verified-bots).
+Setting a rule to anything other than **Allow** means matching requests are acted on. Block
+matches every bot in a category unless Allow verified bots is ticked; CAPTCHA and Challenge
+only match *unverified* bots (in the AI category, every bot except those verified by Web Bot
+Auth). See [Verified bots](#verified-bots).
 
 | Action                       | What happens                                                                                                                                                                                     |
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -208,10 +209,9 @@ Bots are automatically classified into categories based their purpose, as determ
 user-agent and other signals. For example, Advertising, Monitoring, Search Engine. See the
 *Settings* > *Traffic Management* page for the full list of categories and their descriptions.
 
-The action you choose for a category applies to unverified bots in that category. Verified
-bots are allowed through, unless you set the category to Block and tick **Also block verified
-bots**. In the
-**AI** category, the action also applies to verified AI bots, except those verified by Web Bot Auth.
+Block applies to every bot in the category, unless you tick **Allow verified bots**. CAPTCHA
+and Challenge apply to unverified bots only. In the **AI** category, every action also applies
+to verified AI bots; only bots verified by Web Bot Auth can be let through.
 
 ### Signals
 
@@ -276,10 +276,10 @@ and treat them as an indicator of proportions and trends rather than an exact co
 - **Bot detection** — the split between verified bots, unverified bots, and non-bot (human)
   requests, and how much was allowed vs. blocked.
 - **Bot categories** and **Automation signals** — how much traffic matched each category and
-  signal, with the action taken. Category rows include verified bots, which your actions do
-  not affect unless Also block verified bots is ticked (in the AI category, they are affected
-  unless verified by Web Bot Auth), so a row's total
-  is not necessarily the number of requests a Block would stop.
+  signal, with the action taken. Category rows include verified bots, which a Block does not
+  affect when Allow verified bots is ticked, and which CAPTCHA and Challenge never affect
+  (except in the AI category), so a row's total is not necessarily the number of requests
+  your action would stop.
 - **Identified bots** and **Bot organizations** — the specific named bots and the companies
   operating them. Unlike the tables above, these are built from the labels the rules apply,
   so they count only the page requests the rules act on. *These tables require
