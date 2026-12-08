@@ -120,9 +120,14 @@ by checking the source IP against ranges the operator publishes, so it cannot be
 
 **To let verified bots through, tick Allow verified bots.** When a category is set to Block,
 an **Allow verified bots** option appears under it, unticked by default. Ticking it limits the
-block to unverified bots: clients that merely *claim* to be that kind of bot, such as a scraper
-sending Googlebot's user agent from a hosting provider. Verified bots in the category are
-then labelled and counted, but pass through Traffic Management untouched.
+block to unverified bots in the category, such as an archiving tool or GPTBot crawling from
+somewhere its operator doesn't publish. Verified bots in the category are then labelled and
+counted, but pass through Traffic Management untouched.
+
+Requests that only copy a search engine's user agent, such as a script sending Googlebot's from
+a hosting provider, are not put in the Search Engine category at all. Signals such as Non-Browser
+User Agent catch those instead, so with Allow verified bots ticked, Search Engine's Block has
+nothing left to stop.
 
 Take care with Search Engine: blocking it without ticking Allow verified bots blocks the real
 search engine crawlers and will hurt your search ranking. Similarly, blocking Content Fetcher
