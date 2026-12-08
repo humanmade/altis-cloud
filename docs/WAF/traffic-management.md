@@ -120,8 +120,8 @@ by checking the source IP against ranges the operator publishes, so it cannot be
 
 **To let verified bots through, tick Allow verified bots.** When a category is set to Block,
 an **Allow verified bots** option appears under it, unticked by default. Ticking it limits the
-block to unverified bots in the category, such as an archiving tool or GPTBot crawling from
-somewhere its operator doesn't publish. Verified bots in the category are then labelled and
+block to unverified bots in the category, such as an unknown archiving tool or a scraper
+claiming to be a monitoring service. Verified bots in the category are then labelled and
 counted, but pass through Traffic Management untouched.
 
 Requests that only copy a search engine's user agent, such as a script sending Googlebot's from
@@ -153,10 +153,9 @@ arise for them.
 
 When Allow verified bots is ticked, the number of requests a Block will affect can be much
 smaller than the category's row on the Traffic page suggests, which counts verified and
-unverified bots together. To block one specific
-verified bot rather than its whole category, use
-[User-Agent Access Control](./ua-access-control.md), which applies to every request regardless of
-verification.
+unverified bots together. To block one specific verified bot rather than its whole category,
+use [User-Agent Access Control](./ua-access-control.md), which applies to every request
+regardless of verification.
 
 ## Mode
 
