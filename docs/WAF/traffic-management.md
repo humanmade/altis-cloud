@@ -140,7 +140,8 @@ cryptographically. Unticked, Block stops those too. CAPTCHA and Challenge in the
 always let Web Bot Auth bots through.
 
 Environments that used Traffic Management before verified bots were blocked by default have
-Allow verified bots ticked for every category, so they keep the behaviour they had.
+Allow verified bots ticked for every category, so they keep the behaviour they had. This includes
+categories set to Block later: the option shows ticked until you untick it.
 
 Signals and Targeted Protections never match verified bots at all, so the question does not
 arise for them.
