@@ -43,7 +43,7 @@ Traffic Management appears in two places in the Dashboard:
 - **Verified vs. unverified** — a *verified* bot is one that identifies itself and whose
   identity Altis can independently confirm (for example, Googlebot crawling from Google's own
   IP ranges, or a bot using the [Web Bot Auth protocol][wba]). An *unverified*
-  bot claims an identity that cannot be confirmed, or none at all. A block action applies to every
+  bot claims an identity that cannot be confirmed, or none at all. A Block action applies to every
   bot in a category, verified or not, unless you allow verified bots for that category.
   CAPTCHA and Challenge actions only apply to unverified bots. See [Verified bots](#verified-bots).
 - **Signal** — an indicator based on detection algorithms, such as coming from a known
@@ -112,7 +112,7 @@ in the firewall's **Blocked Requests** total but does not appear in the bot brea
 
 ### Verified bots
 
-**The block action applies to every bot in the category by default, verified or not.** A verified bot,
+**The Block action applies to every bot in the category by default, verified or not.** A verified bot,
 such as Googlebot crawling from Google's published IP ranges, Bingbot from Microsoft's, or
 Pingdom from its own monitoring network, is blocked along with the unverified bots in its
 category. Verification means the bot's identity has been independently confirmed, usually
@@ -209,7 +209,7 @@ Bots are automatically classified into categories based their purpose, as determ
 user-agent and other signals. For example, Advertising, Monitoring, Search Engine. See the
 *Settings* > *Traffic Management* page for the full list of categories and their descriptions.
 
-The Block applies to every bot in the category, unless you tick **Allow verified bots**. CAPTCHA
+The Block action applies to every bot in the category, unless you tick **Allow verified bots**. CAPTCHA
 and Challenge apply to unverified bots only. In the **AI** category, every action also applies
 to verified AI bots; only bots verified by Web Bot Auth can be let through.
 
