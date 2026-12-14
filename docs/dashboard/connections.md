@@ -113,11 +113,15 @@ To use a private dependency:
 
 - Make sure the repository is in the same GitHub organization as your connection.
 - Make sure the repository is included in the app's repository access (see [Manage repository access](#manage-repository-access)).
-- Reference the repository with an HTTPS URL, for example `https://github.com/example-org/example-package.git`. SSH URLs such as
-  `git@github.com:example-org/example-package.git` will not work with the Altis Cloud app.
 
-Altis cannot access private repositories in other GitHub organizations through this connection. For those, use a build secret
-with an access token. See [Private dependencies](docs://cloud/build-scripts/private-dependencies/).
+You can reference the repository with an HTTPS URL, such as `https://github.com/example-org/example-package.git`, or an SSH URL,
+such as `git@github.com:example-org/example-package.git`. The build fetches SSH URLs for GitHub over HTTPS, using the Altis Cloud
+app's access.
+
+A build can access every repository the Altis Cloud app can access in the organization your environment deploys from, and any
+public repository. It can't use the app's access to private repositories in other organizations, even if those organizations also
+have the app installed or are connected to your instance. For those, use a build secret with an access token, or your own SSH key.
+See [Private dependencies](docs://cloud/build-scripts/private-dependencies/).
 
 ## Disconnect GitHub
 

@@ -98,95 +98,85 @@ repository the Altis Cloud app can access in your connected organization. To use
 
 - Add the repository to the app's repository access. See
   [Manage repository access](docs://cloud/dashboard/connections/#manage-repository-access).
-- Reference the repository with an HTTPS URL, for example `https://github.com/example-org/example-package.git`. SSH URLs such as
-  `git@github.com:example-org/example-package.git` will not work.
 
-The app can only access repositories in the organization it is connected to. For private repositories in other GitHub
-organizations, use a build secret with an access token, as described in the Composer section above.
+You can reference the repository with an HTTPS URL, such as `https://github.com/example-org/example-package.git`, or an SSH URL,
+such as `git@github.com:example-org/example-package.git`. The build fetches every `git@github.com:` and `ssh://git@github.com/`
+URL over HTTPS, using the Altis Cloud app's access. This applies to public repositories too, so they don't need an SSH key.
+
+A build can access every repository the Altis Cloud app can access in the organization your environment deploys from, and any
+public repository. It can't use the app's access to private repositories in other organizations, even if those organizations also
+have the app installed or are connected to your instance. For those, use a build secret with an access token, as described in the
+Composer section above, or your own SSH key, as described below.
+
+#### Using your own SSH key for another organization
+
+If you use your own SSH key for repositories in another GitHub organization, the build must keep that organization on SSH.
+Otherwise it fetches those URLs over HTTPS, where the Altis Cloud app has no access.
+
+Add a rule for the organization in your build script, before `composer install`, `npm install` or any Git step. Replace
+`other-org` with the organization's name:
+
+```bash
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0="url.git@github.com:other-org/.insteadOf"
+export GIT_CONFIG_VALUE_0="git@github.com:other-org/"
+```
+
+Git uses the most specific matching rule, so `git@github.com:other-org/` URLs stay on SSH, and other GitHub URLs still use the
+app. For more than one organization, add one rule per organization and raise `GIT_CONFIG_COUNT` to match, for example
+`GIT_CONFIG_KEY_1` and `GIT_CONFIG_VALUE_1` for the second.
+
+Then set up your key:
+
+1. Generate a new SSH key pair locally, following
+   [GitHub's instructions](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent#generating-a-new-ssh-key).
+   The key **must not** have a passphrase.
+
+2. Give the public key read access to the repositories, for example as a
+   [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#deploy-keys) on each
+   repository.
+
+3. Add the private key as a [build secret](../variables-secrets.md).
+
+   **Note:** If your key is longer than 4096 characters, you will not be able to store it in a build secret. Instead, you can store
+   a shorter secret and use it to encrypt your key, then commit the encrypted file to your repository. `.config` is a convenient
+   place to put this file.
+
+4. In your build script, write the key, trust GitHub's host key and register the key with SSH, before `composer install` or any
+   Git step. For example, if your secret is called `OTHER_ORG_KEY`:
+
+   ```bash
+   mkdir -p ~/.ssh
+   echo "$SECRET_OTHER_ORG_KEY" > ~/.ssh/other_org_key
+   chmod 0600 ~/.ssh/other_org_key
+   ssh-keyscan github.com >> ~/.ssh/known_hosts
+   ssh-add ~/.ssh/other_org_key
+   ```
+
+5. (Optional) Delete the key after your install steps: `rm ~/.ssh/other_org_key`.
+
+**Note:** You may not use the pre-configured Altis authentication keys for this. Any attempt to access these keys is a violation
+of the terms of service, and will lead to account termination.
+
+For example, your build script may look like:
+
+```bash
+#!/bin/bash
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0="url.git@github.com:other-org/.insteadOf"
+export GIT_CONFIG_VALUE_0="git@github.com:other-org/"
+
+mkdir -p ~/.ssh
+echo "$SECRET_OTHER_ORG_KEY" > ~/.ssh/other_org_key
+chmod 0600 ~/.ssh/other_org_key
+ssh-keyscan github.com >> ~/.ssh/known_hosts
+ssh-add ~/.ssh/other_org_key
+
+composer install
+```
 
 ### Environments linked with the humanmade-cloud user
 
 If your environment still deploys using the `@humanmade-cloud` user, provide
 the [@humanmade-cloud](https://github.com/humanmade-cloud) user with read access to the repository using GitHub's access management
 tools.
-
-## BitBucket
-
-If you have dependencies in private Bitbucket repositories, you will need to configure access manually.
-
-We recommend
-following [Composer's configuration guide for Bitbucket repositories](https://getcomposer.org/doc/05-repositories.md#bitbucket-driver-configuration).
-In particular, note the following:
-
-- Composer requires the use of `https` repository URLs for Bitbucket authentication.
-- Bitbucket authentication must be set
-  up [following the instructions for Composer](https://getcomposer.org/doc/articles/authentication-for-private-packages.md#bitbucket-oauth)
-  - Note that when applying this configuration, this must be saved into the `auth.json` file within your repository; i.e. do not
-    use the `--global` option.
-
-If you must use `git@bitbucket.org`-style URLs (SSH URLs), you will need to follow the guide below for other Git hosts.
-
-## Other Git hosts
-
-For other Git hosts, you will typically need to set up SSH access keys to access these servers. This will require creation of a
-private key for this purpose and configuring the external service.
-
-**Note:** You may not use the pre-configured Altis authentication keys for these purposes. Any attempt to access these keys is a
-violation of the terms of service, and will lead to account termination.
-
-As Altis already provisions keys onto the build server, you will need to add a secondary set of SSH keys, and configure SSH (used by
-Git and Composer) to use them.
-
-1. Generate a new SSH key pair locally. We
-   recommend [these instructions from GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent#generating-a-new-ssh-key).
-   Please note that this key pair **must not** have a passphrase set. This will create a new file called `id_rsa` or similar;
-   this is your private key.
-
-2. Add this private key as a [build secret](../variables-secrets.md)
-
-   **Note:** If your key is longer than 4096 characters, you will not be able to store it in a build secret. Instead, you can store
-   a shorter secret and use this to encrypt your key, then commit this file to your repository - `.config` is a convenient place to
-   put this file.
-
-3. Configure the Git host to provide access to your private dependencies using this key; these instructions depend on your Git host.
-
-4. In your build script, write the private key file and set the permissions to avoid any warnings from SSH.
-
-   For example, if your key file is stored as a secret called `BITBUCKET_KEY`:
-
-   ```bash
-   echo "$SECRET_BITBUCKET_KEY" > ~/.ssh/bitbucket_key
-   chmod 0600 ~/.ssh/bitbucket_key
-   ```
-
-   These steps must be before your `composer install` or any Git step.
-
-5. Register the key with SSH.
-
-   ```bash
-   ssh-add ~/.ssh/bitbucket_key
-   ```
-
-   This step must be before your `composer install` step, and after the key is copied into place.
-
-   SSH will now be able to use your key to connect to your Git host.
-
-6. (Optional) Delete the key from the filesystem to clean it up.
-
-   ```bash
-   rm ~/.ssh/bitbucket_key
-   ```
-
-For example, your build script may look like:
-
-```bash
-#!/bin/bash
-echo "$SECRET_BITBUCKET_KEY" > ~/.ssh/bitbucket_key
-chmod 0600 ~/.ssh/bitbucket_key
-ssh-add ~/.ssh/bitbucket_key
-composer install
-```
-
-Composer should now be able to install your private dependencies from the other Git hosts.
-
-**Note:** Altis Support is unable to assist with configuring access to private dependencies on third-party hosts.
