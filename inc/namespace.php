@@ -21,6 +21,7 @@ use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\TransferStats;
+use HM\Cavalcade\Runner\Runner;
 use HM\Platform\XRay;
 use Maxbanton\Cwh\Handler\CloudWatch as CloudWatchHandler;
 use Monolog\Formatter\LineFormatter;
@@ -157,10 +158,15 @@ function bootstrap() {
 }
 
 /**
- * Load the Cavalcade Runner CloudWatch extension.
- * This is loaded on the Cavalcade-Runner, not WordPress, crazy I know.
+ * Register integrations in the Cavalcade Runner process.
  */
 function boostrap_cavalcade_runner() {
+	if ( getenv( 'CAVALCADE_JOB_DD_TRACE' ) === 'true' ) {
+		Runner::instance()->hooks->register( 'Runner.get_job_command.command', static function ( string $command ) : string {
+			return 'DD_TRACE_CLI_ENABLED=true ' . $command;
+		} );
+	}
+
 	if ( defined( 'HM_ENV' ) && HM_ENV ) {
 		require_once __DIR__ . '/cavalcade_runner_to_cloudwatch/namespace.php';
 		Cavalcade_Runner_To_CloudWatch\bootstrap();
