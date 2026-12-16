@@ -132,8 +132,7 @@ Take care with Search Engine: blocking it without ticking **Exclude verified bot
 rule** blocks the real search engine crawlers and will hurt your search ranking. Similarly,
 blocking Content Fetcher without it also blocks Google Lighthouse (used by PageSpeed Insights).
 
-The option is only offered for Block. CAPTCHA and Challenge always let verified bots through:
-most bots cannot solve either, so applying them to verified bots would block them anyway.
+The option is only offered for Block. CAPTCHA and Challenge only apply to unverified bots.
 
 The AI category works the same way. Setting AI to "Block" stops GPTBot, ClaudeBot,
 PerplexityBot and similar crawlers, even when they come from their operators' own networks.
